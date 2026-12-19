@@ -1,5 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
+const browsers = ["chromium", "firefox", "webkit"] as const;
+
 export default defineConfig({
 
     // 1. Test Runner Configuration
@@ -33,23 +35,25 @@ export default defineConfig({
             testMatch: "**/setup/**/*.setup.ts"
         },
 
-        // UI Tests - Without Pre-authentication
-        {
-            name: "login-tests",
-            testMatch: "**/ui-tests/navigation.spec.ts"
-        },
-
-        // UI Tests - With Pre-authentication
-        {
-            name: "authenticated-tests",
-            testMatch: "**/ui-tests/inventory.spec.ts",
-
-            dependencies: ["setup"],
-
-            use: {
-                storageState: "playwright/.auth/user.json"
+        // UI Tests - will execute in all browsers specified above..
+        ...browsers.flatMap((browser) => [
+            {
+                name: `login-tests-${browser}`,
+                testMatch: "**/ui-tests/navigation.spec.ts",
+                use: {
+                    browserName: browser
+                }
+            },
+            {
+                name: `authenticated-tests-${browser}`,
+                testMatch: "**/ui-tests/inventory.spec.ts",
+                dependencies: ["setup"],
+                use: {
+                    browserName: browser,
+                    storageState: "playwright/.auth/user.json"
+                }
             }
-        },
+        ]),
 
         // API Tests
         {
