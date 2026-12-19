@@ -23,4 +23,19 @@ jobs:
         run: docker compose up
 
       - name: Verify container status
-        run: docker compose ps -a
+        run: |
+          docker compose ps -a
+
+          for shard in shard-1 shard-2; do
+
+            containerId=$(docker compose ps -a -q "$shard")
+
+            exitCode=$(docker inspect --format='{{.State.ExitCode}}' "$containerId")
+
+            echo "$shard exited with code $exitCode"
+
+            if [ "$exitCode" -ne 0 ]; then
+              exit 1
+            fi
+
+          done
