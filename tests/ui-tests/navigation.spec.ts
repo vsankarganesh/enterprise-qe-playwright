@@ -12,7 +12,7 @@ test.describe("Login Tests", () => {
     });
 
     test("Verify Home Page Launch", async ( { page } )  => {
-            await expect(page).toHaveTitle("FAIL - Swag Labs");
+            await expect(page).toHaveTitle("Swag Labs");
         });
 
     for (const loginData of users) {
