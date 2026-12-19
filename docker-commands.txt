@@ -1,0 +1,26 @@
+docker run --rm --init --ipc=host \
+  --name qe-shard-1 \
+  -v "$(pwd)/docker-output/shard-1:/app/blob-report" \
+  enterprise-qe-playwright:1.0 \
+  npx playwright test --shard=1/2 --workers=2 --reporter=blob
+
+  docker run --rm --init --ipc=host \
+  --name qe-shard-2 \
+  -v "$(pwd)/docker-output/shard-2:/app/blob-report" \
+  enterprise-qe-playwright:1.0 \
+  npx playwright test --shard=2/2 --workers=2 --reporter=blob
+
+
+
+
+--
+mkdir -p docker-output/merged-blob-reports
+
+cp docker-output/shard-1/*.zip docker-output/merged-blob-reports/
+cp docker-output/shard-2/*.zip docker-output/merged-blob-reports/
+
+--
+npx playwright merge-reports --reporter=html docker-output/merged-blob-reports
+
+npx playwright show-report
+

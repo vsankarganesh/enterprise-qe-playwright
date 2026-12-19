@@ -1,0 +1,21 @@
+services:
+
+  shard-1:   # This is just a name.. Think of this like automation Team "A"
+    image: enterprise-qe-playwright:1.0
+    init: true
+    ipc: host
+
+    command: npx playwright test --shard=1/2 --workers=3 --reporter=blob
+
+    volumes:
+      - ./docker-output/shard-1:/app/blob-report
+
+  shard-2: # This is just a name.. Think of this like automation Team "B"
+    image: enterprise-qe-playwright:1.0
+    init: true
+    ipc: host
+
+    command: npx playwright test --shard=2/2 --workers=3 --reporter=blob
+
+    volumes:
+      - ./docker-output/shard-2:/app/blob-report
