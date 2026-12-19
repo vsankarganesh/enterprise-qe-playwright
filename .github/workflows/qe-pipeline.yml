@@ -27,15 +27,27 @@ jobs:
           docker compose ps -a
 
           for shard in shard-1 shard-2; do
-
             containerId=$(docker compose ps -a -q "$shard")
-
             exitCode=$(docker inspect --format='{{.State.ExitCode}}' "$containerId")
-
             echo "$shard exited with code $exitCode"
-
             if [ "$exitCode" -ne 0 ]; then
               exit 1
             fi
-
           done
+
+      - name: Merge Playwright reports
+        if: always()
+        run: |
+          docker run --rm \
+            -v "$(pwd)/docker-output:/app/docker-output" \
+            -v "$(pwd)/playwright-report:/app/playwright-report" \
+            enterprise-qe-playwright:1.0 \
+            bash merge-reports.sh
+            
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
