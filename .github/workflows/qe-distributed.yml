@@ -1,0 +1,39 @@
+name: Enterprise QE Distributed Pipeline
+
+on:
+  workflow_dispatch:
+
+jobs:
+  automation:
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Build automation image
+        run: docker build -t enterprise-qe-playwright:1.0 .
+
+      - name: Execute test shard
+        run: |
+          docker run --rm --init --ipc=host \
+            -v "$(pwd)/blob-report:/app/blob-report" \
+            enterprise-qe-playwright:1.0 \
+            npx playwright test \
+            --shard=${{ matrix.shard }}/${{ strategy.job-total }} \
+            --workers=4 \
+            --reporter=blob
+
+      - name: Upload shard report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: blob-report-${{ matrix.shard }}
+          path: blob-report/
+          retention-days: 7
