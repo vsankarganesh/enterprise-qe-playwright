@@ -46,7 +46,10 @@ export default defineConfig({
             },
             {
                 name: `authenticated-tests-${browser}`,
-                testMatch: "**/ui-tests/inventory.spec.ts",
+                testMatch: [
+                    "**/ui-tests/inventory.spec.ts", 
+                    "**/ui-tests/cart.spec.ts"
+                ],
                 dependencies: ["setup"],
                 use: {
                     browserName: browser,

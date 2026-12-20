@@ -9,4 +9,5 @@ all-blob-reports/
 .env
 .env.*
 .DS_Store
+.playwright-cli/
 playwright_old.config.ts
