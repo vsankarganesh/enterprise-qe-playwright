@@ -37,3 +37,39 @@ jobs:
           name: blob-report-${{ matrix.shard }}
           path: blob-report/
           retention-days: 7
+
+  merge-reports:
+
+    needs: automation
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Download all shard reports
+        uses: actions/download-artifact@v5
+        with:
+          pattern: blob-report-*
+          path: all-blob-reports
+          merge-multiple: true
+
+      - name: Build automation image
+        run: docker build -t enterprise-qe-playwright:1.0 .
+
+      - name: Generate consolidated report
+        run: |
+          docker run --rm \
+            -v "$(pwd)/all-blob-reports:/app/all-blob-reports" \
+            -v "$(pwd)/playwright-report:/app/playwright-report" \
+            enterprise-qe-playwright:1.0 \
+            npx playwright merge-reports \
+            --reporter=html all-blob-reports
+
+      - name: Upload consolidated report
+        uses: actions/upload-artifact@v7
+        with:
+          name: consolidated-playwright-report
+          path: playwright-report/
+          retention-days: 7
